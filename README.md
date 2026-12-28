@@ -6,12 +6,18 @@
 
 Bring up the floating **ChatGPT Skydive** panel and start talking, even when your hotkey is set to **None**. If the panel is already open but voice has disconnected, the same phrase can start voice again. After setup, you can do both hands-free.
 
-The shortest path uses **Siri → Apple Shortcuts → Hey Sky → Skydive**. Hey Sky runs once and exits. It needs no always-on microphone of its own for this path.
+## Why I chose Siri
 
-| What you say | What you need |
+I wanted to open Skydive by voice without giving another app continuous access to the microphone. **For me, that’s a privacy decision.** Even a wake-word detector that keeps everything on the Mac has to process sound from the room while it waits to hear “Hey Sky.”
+
+With **Siri → Apple Shortcuts → Hey Sky → Skydive**, macOS handles the wake phrase. The shortcut has a single action, **Open File**, which launches Hey Sky.app. It passes no audio or transcript to the launcher. **The launcher never requests microphone access.** It opens Skydive or requests Start Voice, then exits. Between requests, no Hey Sky process needs to run.
+
+| What you say | What Hey Sky does while it waits |
 | --- | --- |
-| **“Hey Siri, run Hey Sky”** | Siri enabled on your Mac and the one-action shortcut below |
-| **“Hey Sky”** | The [optional local listener](#optional-local-listener), continuous microphone access and an installed English dictation model |
+| **“Hey Siri, run Hey Sky”** · Recommended | Nothing. Siri handles voice activation. You can skip building the listener entirely. |
+| **“Hey Sky”** · Optional | [Hey Sky Listen](#optional-local-listener) continuously processes microphone audio on the Mac until you pause or quit it. |
+
+Siri and Skydive have their own privacy settings. [Siri may send requests to Apple](https://www.apple.com/legal/privacy/data/en/ask-siri-dictation/). Once connected, [Skydive can send voice and screen content to OpenAI](https://openai.com/index/meet-skydive/). **When you finish, mute or disconnect voice in Skydive.** On Mac, clicking × only minimizes the panel.
 
 [OpenAI documents a configurable Skydive hotkey](https://help.openai.com/en/articles/20001745-using-skydive-on-mac-and-windows). Hey Sky works independently of it. It never sends a simulated keystroke or falls back to opening the main ChatGPT window.
 
@@ -84,10 +90,10 @@ Grant microphone access to **Hey Sky Listen**. Wait for **Sky ●**, then say **
 
 **The microphone stays in use while this listener is active.** Click **Sky → Pause listening** or **Quit Hey Sky Listen** to release it. macOS shows its microphone indicator during capture. The app saves no audio or transcripts and has no cloud recognition fallback. Neither app installs a login item or service.
 
-## Privacy and everyday use
+## Everyday use
 
-- Siri may send requests or transcripts to Apple. Shortcuts may sync its configuration via iCloud. Hey Sky needs no API key or server.
-- Skydive has its own microphone and screen access. When connected, it can [send voice and screen content to OpenAI](https://openai.com/index/meet-skydive/) and use account limits. Disconnect voice in Skydive when finished. Minimizing the panel or pausing the listener does not end an active session.
+- Shortcuts may sync its configuration via iCloud. Hey Sky needs no API key or server.
+- Pausing the optional listener leaves an active Skydive session running. [Background listening can count toward your usage limits](https://help.openai.com/en/articles/20001745-using-skydive-on-mac-and-windows).
 - If an [iPhone answers first](https://support.apple.com/en-us/105077), try placing it face down. For button-only Siri on the phone, disable voice activation under iPhone **Settings → Siri → Requests** and keep **Press Side Button for Siri** enabled. Leave Mac voice activation on.
 
 ## Controls and removal

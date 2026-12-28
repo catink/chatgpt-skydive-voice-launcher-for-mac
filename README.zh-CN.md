@@ -4,14 +4,22 @@
 
 > **“嘿 Siri，运行 Hey Sky。”**
 
-双手正忙，想让 Skydive 看看屏幕上的问题？即使设置里的快捷键显示 **None**，也可以直接说出这句话。浮窗收起时，它会重新出现。浮窗打开但语音已断开时，启动器会尝试恢复语音。等 Skydive 开始听取后，直接说出你的问题。
+即使快捷键显示 **None**，说出这句话也能唤出 ChatGPT 的 **Skydive 浮窗**。如果浮窗已经打开，但语音断开了，同一句话还能让启动器尝试恢复语音。等 Skydive 开始听取后，直接说出你的问题。
+
+## 我为什么选择 Siri
+
+**我选择 Siri，首先是出于隐私考虑。** 我想随时开口就能用 Skydive，但不想为了等一句“Hey Sky”，让另一个程序整天开着麦克风。即使语音识别完全在本机完成，独立监听器在等待唤醒时也得持续采集和处理周围的声音。
+
+所以我把唤醒交给了 Mac 自带的 Siri。苹果「快捷指令」只负责用**「打开文件」**启动 Hey Sky.app，不会把录音或转写传给它。**启动器无需麦克风权限**，唤出浮窗或请求恢复语音后就退出。两次调用之间，Hey Sky 无需在后台运行。
+
+| 你想怎么喊 | 等待唤醒时，Hey Sky 在做什么 |
+| --- | --- |
+| **嘿 Siri，运行 Hey Sky**（推荐） | 启动器无需运行。由系统识别唤醒词，可以完全不构建本地监听器 |
+| **Hey Sky**（可选） | 独立的 Hey Sky Listen 会持续使用麦克风，在本机识别声音，直到暂停或退出 |
+
+Siri 和 Skydive 各自有独立的隐私设置。[Siri 可能将请求发送给苹果](https://www.apple.com/legal/privacy/data/zh-cn/ask-siri-dictation/)。接通后，[Skydive 可能向 OpenAI 传输语音和屏幕画面](https://openai.com/index/meet-skydive/)。**用完后，请在 Skydive 里静音或断开语音。** 在 Mac 上点 × 只会收起浮窗。
 
 首次配置完成后，日常唤出和恢复语音都可以不碰键盘、鼠标。[OpenAI 官方说明](https://help.openai.com/en/articles/20001745-using-skydive-on-mac-and-windows)列出了可配置的 Skydive 快捷键。本项目无需绑定快捷键，也不会模拟按键或回退到打开 ChatGPT 主窗口。
-
-| 你想怎么喊 | 用哪种方式 |
-| --- | --- |
-| **嘿 Siri，运行 Hey Sky** | 推荐。Siri → 苹果「快捷指令」→ Hey Sky → Skydive。启动器执行一次就退出，无需额外的常驻麦克风监听 |
-| **Hey Sky** | 可选。另行构建本地监听器，需要持续使用麦克风，菜单栏会有系统使用指示 |
 
 ## 第一次配置
 
@@ -75,7 +83,7 @@ cd chatgpt-skydive-voice-launcher-for-mac
 
 - 启动器通过 macOS 公开接口查找独立注册的 Skydive，检查窗口所属进程及可见性。当前识别的应用名是 `Skydive.app`，标识为 `com.openai.sky.dive`。若目标不唯一则停止。
 - 浮窗可见时会检查英文菜单 **Session**。只有存在 **Hide Composer**、**Start Voice** 可用且 **Stop Skydive** 明确不可用时，才点击一次 Start Voice。菜单改变、应用语言不同、任务正在运行或状态不明时会跳过。启动较慢时可能只出现浮窗。
-- Siri 可能把请求文字发给苹果，快捷指令也可能经 iCloud 同步。Skydive 自身有独立的麦克风和屏幕权限，连接后可能[向 OpenAI 传输语音和画面](https://openai.com/index/meet-skydive/)，并消耗账户额度。结束时请在 Skydive 中主动断开语音。收起浮窗或暂停唤醒词不会结束已有会话。
+- 快捷指令可能经 iCloud 同步。暂停可选的本地监听器不会结束已有的 Skydive 会话。[后台听取也可能消耗账户额度](https://help.openai.com/en/articles/20001745-using-skydive-on-mac-and-windows)。
 - 本项目独立开发，与 Apple 和 OpenAI 没有隶属关系。
 
 ## 暂停、更新和卸载
