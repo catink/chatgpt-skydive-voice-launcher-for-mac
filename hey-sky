@@ -1,0 +1,118 @@
+#!/bin/sh
+set -eu
+umask 077
+cd -P "$(dirname "$0")"
+launcher='Hey Sky.app'
+listener='Hey Sky Listen.app'
+exe="$launcher/Contents/MacOS/HeySky"
+mic="$listener/Contents/MacOS/Listen"
+flag=.hey-sky-enabled
+
+fail() { printf '%s\n' "$*" >&2; exit 1; }
+usage() {
+  cat <<'HELP'
+Hey Sky — hands-free ChatGPT Skydive on Apple silicon Macs (macOS 27.3+)
+  build           Compile the Siri launcher only
+  test            Run simulated checks without opening apps or using the mic
+  check           Inspect Skydive registration and the launcher's enabled state
+  target-path     Show the local path for the Choose Apps dialog
+  once            Try the panel, even while paused. Never press Start Voice
+  voice-access    Ask macOS to allow Hey Sky to control Skydive only
+  start           Enable the launcher (no background process)
+  build-listener  Compile the optional on-device wake-word listener
+  listen          Enable launcher and open the listener with microphone access
+  quiet           Pause the listener only, leaving Siri available
+  pause           Disable the launcher and request listener exit
+HELP
+}
+
+case "${1:-check}" in
+  help|-h|--help) usage; exit 0 ;;
+esac
+
+[ "$(uname -s)" = Darwin ] && [ "$(uname -m)" = arm64 ] ||
+    fail 'Requires an Apple silicon Mac. Run Terminal natively, outside Rosetta.'
+sw_vers -productVersion | awk -F. '($1 > 27 || ($1 == 27 && $2 >= 3)) { ok=1 } END { exit !ok }' ||
+    fail 'Requires macOS 27.3 or later.'
+
+prepare_build() {
+  xcode-select -p >/dev/null 2>&1 || fail 'Install Apple Command Line Tools or Xcode first.'
+  xcrun --show-sdk-version | awk -F. '($1 > 27 || ($1 == 27 && $2 >= 3)) { ok=1 } END { exit !ok }' ||
+      fail 'Requires macOS SDK 27.3 or later.'
+  work=$(mktemp -d /private/tmp/hey-sky-build.XXXXXXXX)
+  trap 'rm -r "$work"' EXIT
+  export TMPDIR="$work"
+}
+
+compile() {
+  /usr/bin/swiftc -parse-as-library -target arm64-apple-macosx27.3 \
+      -module-cache-path "${SWIFT_MODULE_CACHE_PATH:-$work/cache}" "$@"
+}
+
+build_app() {
+  app=$1
+  src=$2
+  binary=$3
+  [ ! -e "$app" ] && [ ! -L "$app" ] || fail "Refusing to overwrite $app. See the upgrade instructions."
+  prepare_build
+  dest="$work/$app/Contents"
+  mkdir -p "$dest/MacOS"
+  compile Sources/Configuration.swift Sources/Decision.swift "Sources/$src.swift" -o "$dest/MacOS/$binary"
+  cp -X "Resources/$src.plist" "$dest/Info.plist"
+  /usr/bin/plutil -insert HeySkyProjectRoot -string "$PWD" "$dest/Info.plist"
+  /usr/bin/codesign --sign - --timestamp=none "$work/$app"
+  /usr/bin/codesign --verify --strict "$work/$app"
+  mv "$work/$app" .
+  /usr/bin/codesign --verify "$app"
+  printf 'Built %s for this folder. Keep the folder in place.\n' "$app"
+}
+
+need_launcher() {
+  [ -x "$exe" ] || fail 'First run ./hey-sky build'
+}
+
+enable_launcher() {
+  need_launcher
+  "$exe" --check
+  if [ -L "$flag" ]; then fail 'Refusing to use a symlink as an enable flag.'; fi
+  if [ -f "$flag" ]; then
+    printf 'Hey-Sky on\n' | cmp -s - "$flag" || fail 'Unexpected enable flag. Inspect it before continuing.'
+  else
+    (set -C; printf 'Hey-Sky on\n' > "$flag")
+  fi
+  echo 'Launcher enabled. The shortcut can now open Skydive and request voice.'
+}
+
+case "${1:-check}" in
+  build) build_app "$launcher" Launcher HeySky ;;
+  build-listener) need_launcher; build_app "$listener" Listener Listen ;;
+  test)
+    prepare_build
+    compile Sources/Decision.swift Tests/DecisionTests.swift -o "$work/tests"
+    "$work/tests"
+    ;;
+  check|once|target-path) need_launcher; exec "$exe" "--${1:-check}" ;;
+  voice-access) need_launcher; "$exe" --check; /usr/bin/open -n "$PWD/$launcher" --args --voice-access ;;
+  start) enable_launcher ;;
+  listen)
+    [ -x "$mic" ] || fail 'First run ./hey-sky build-listener'
+    enable_launcher
+    /usr/bin/open "$PWD/$listener"
+    echo 'If already paused, choose Sky → Resume listening in the menu bar.'
+    ;;
+  quiet)
+    [ -x "$mic" ] || fail 'Listener not built.'
+    "$mic" --pause
+    echo 'Requested listener pause. Siri is unaffected.'
+    ;;
+  pause)
+    if [ -e "$flag" ] || [ -L "$flag" ]; then
+      [ -f "$flag" ] && [ ! -L "$flag" ] && printf 'Hey-Sky on\n' | cmp -s - "$flag" ||
+          fail 'Unexpected enable flag. Inspect it before continuing.'
+      rm "$flag"
+    fi
+    if [ -x "$mic" ]; then "$mic" --quit; fi
+    echo 'Launcher paused. End any active Skydive session separately.'
+    ;;
+  *) usage >&2; exit 64 ;;
+esac

@@ -1,0 +1,16 @@
+# Local products contain the machine-specific project root.
+*.app/
+*.dSYM/
+.build/
+build/
+.swiftpm/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+.hey-sky-*
+.DS_Store
+*.zip
+*.log
+.env*
+*.p12
+*.mobileprovision
