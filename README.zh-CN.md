@@ -6,6 +6,8 @@
 
 即使快捷键显示 **None**，说出这句话也能唤出 ChatGPT 的 **Skydive 浮窗**。如果浮窗已经打开，但语音断开了，同一句话还能让启动器尝试恢复语音。等 Skydive 开始听取后，直接说出你的问题。
 
+**[复制提示词，让 AI 帮你配置](#让-ai-帮你配置)** · [自己动手配置](#第一次配置)
+
 ## 我为什么选择 Siri
 
 **我选择 Siri，首先是出于隐私考虑。** 我想随时开口就能用 Skydive，但不想为了等一句“Hey Sky”，让另一个程序整天开着麦克风。即使语音识别完全在本机完成，独立监听器在等待唤醒时也得持续采集和处理周围的声音。
@@ -20,6 +22,35 @@
 Siri 和 Skydive 各自有独立的隐私设置。[Siri 可能将请求发送给苹果](https://www.apple.com/legal/privacy/data/zh-cn/ask-siri-dictation/)。接通后，[Skydive 可能向 OpenAI 传输语音和屏幕画面](https://openai.com/index/meet-skydive/)。**用完后，请在 Skydive 里静音或断开语音。** 在 Mac 上点 × 只会收起浮窗。
 
 首次配置完成后，日常唤出和恢复语音都可以不碰键盘、鼠标。[OpenAI 官方说明](https://help.openai.com/en/articles/20001745-using-skydive-on-mac-and-windows)列出了可配置的 Skydive 快捷键。本项目无需绑定快捷键，也不会模拟按键或回退到打开 ChatGPT 主窗口。
+
+## 让 AI 帮你配置
+
+点下方代码框右上角的复制按钮，把整段发给能在你这台 Mac 上运行命令、操作应用的 AI 助手。无需修改内容。系统授权和最后的语音测试需要你本人参与。
+
+```text
+请在我的 Mac 上实际配置 Hey Sky，让我说“嘿 Siri，运行 Hey Sky”
+就能直接唤出 ChatGPT 的 Skydive 浮窗，或在浮窗已打开但语音断开时恢复语音。
+项目地址 https://github.com/catink/chatgpt-skydive-voice-launcher-for-mac
+
+只用 Siri 方案。不要安装或启动常驻监听器，不给启动器麦克风权限，
+不开登录自启，不修改 ChatGPT。如果你无法操作我的 Mac，请改为逐步指导我。
+先确认是 Apple 芯片 Mac，macOS 和 macOS SDK 均为 27.3 或更高版本，
+并检查 Siri 语音唤醒和 Skydive 是否可用。
+
+先检查已有配置，避免覆盖。将仓库克隆到可长期保留的目录，阅读
+README.zh-CN.md 和构建脚本，依次运行 ./hey-sky test、./hey-sky build、
+./hey-sky check。检查未通过时先排查原因。
+需要安装依赖、改系统设置或请求权限时，先说明并等我确认。
+经我同意后运行 ./hey-sky voice-access，选择 Choose Apps，只允许控制 Skydive。
+若只能授权整机，跳过授权，保留浮窗功能并告知我。
+运行 ./hey-sky start，在苹果“快捷指令”中新建或复用名为 Hey Sky 的指令，
+唯一动作是“打开文件”，指向刚构建的 Hey Sky.app。
+
+遇到必须由我操作的步骤，请弹窗写明入口、操作和成功标志。
+等我确认可以接通语音后，请我分别在浮窗收起和语音断开时说出口令。
+只打开 ChatGPT 主窗口不算成功。请分开报告模拟测试和真人验证结果，
+列出尚未完成的步骤，并告诉我如何暂停、断开语音和卸载。
+```
 
 ## 第一次配置
 

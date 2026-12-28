@@ -6,6 +6,8 @@
 
 Bring up the floating **ChatGPT Skydive** panel and start talking, even when your hotkey is set to **None**. If the panel is already open but voice has disconnected, the same phrase can start voice again. After setup, you can do both hands-free.
 
+**[Copy the AI setup prompt](#set-up-with-an-ai-assistant)** · [Set it up yourself](#quick-start-with-siri)
+
 ## Why I chose Siri
 
 I wanted to open Skydive by voice without giving another app continuous access to the microphone. **For me, that’s a privacy decision.** Even a wake-word detector that keeps everything on the Mac has to process sound from the room while it waits to hear “Hey Sky.”
@@ -20,6 +22,36 @@ With **Siri → Apple Shortcuts → Hey Sky → Skydive**, macOS handles the wak
 Siri and Skydive have their own privacy settings. [Siri may send requests to Apple](https://www.apple.com/legal/privacy/data/en/ask-siri-dictation/). Once connected, [Skydive can send voice and screen content to OpenAI](https://openai.com/index/meet-skydive/). **When you finish, mute or disconnect voice in Skydive.** On Mac, clicking × only minimizes the panel.
 
 [OpenAI documents a configurable Skydive hotkey](https://help.openai.com/en/articles/20001745-using-skydive-on-mac-and-windows). Hey Sky works independently of it. It never sends a simulated keystroke or falls back to opening the main ChatGPT window.
+
+## Set up with an AI assistant
+
+Use the copy button on the block below and paste it into an assistant that can run commands and operate apps on your Mac. No edits needed. You'll handle system approvals and speak the test phrases yourself.
+
+```text
+Set up Hey Sky on this Mac so I can say “Hey Siri, run Hey Sky” to bring up
+ChatGPT's floating Skydive panel or resume voice if the panel is open but disconnected.
+Use https://github.com/catink/chatgpt-skydive-voice-launcher-for-mac
+
+Use the Siri path only. Leave the optional listener unbuilt and stopped. Give the
+launcher no microphone access. Do not add login items or modify ChatGPT.
+If you cannot operate my Mac, guide me step by step. Check for Apple silicon, macOS 27.3+,
+the macOS 27.3+ SDK, Siri voice activation and working Skydive access.
+
+Preserve existing work. Clone into a stable folder and review the README and
+build script. Run ./hey-sky test, ./hey-sky build and ./hey-sky check in order.
+Resolve any failed checks before proceeding.
+Explain and ask before installing dependencies, changing settings or requesting
+permissions. With my approval, run ./hey-sky voice-access and use Choose Apps
+to allow control of Skydive alone. If only full control is offered, skip that
+permission and tell me. Run ./hey-sky start. In Apple Shortcuts, create
+or reuse “Hey Sky” with one Open File action targeting the built Hey Sky.app.
+
+When I need to act, show a pop-up with the exact location, steps and success
+signal. Wait for my OK before starting a live voice session. Have me say the
+phrase with the panel minimized, then with it open and voice disconnected.
+Opening the main ChatGPT window alone does not count. Report simulations and
+live results separately, note any gaps and explain pause, disconnect and removal.
+```
 
 ## Quick start with Siri
 
